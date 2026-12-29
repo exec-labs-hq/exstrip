@@ -35,7 +35,7 @@ export async function loadWasmBytes(wasmSource) {
 
   const candidates = [
     new URL("../wasm/exstrip.wasm", import.meta.url),
-    new URL("../../target/wasm32-unknown-unknown/release/exstrip.wasm", import.meta.url),
+    new URL(/* @vite-ignore */ "../../target/wasm32-unknown-unknown/release/exstrip.wasm", import.meta.url),
   ];
 
   for (const url of candidates) {
