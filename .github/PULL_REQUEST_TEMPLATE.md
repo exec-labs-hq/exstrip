@@ -16,5 +16,6 @@
 
 ## Checklist
 
+- [ ] PR title follows Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, etc.)
 - [ ] No real PII, secrets, or credentials added in code, fixtures, or docs
 - [ ] Documentation updated where behavior or public API changed

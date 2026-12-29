@@ -47,7 +47,8 @@ python3 integrations/test_check.py
 
 ## Pull Request Guidelines
 
-1. **Keep changes focused.** One bug fix, feature, or documentation improvement per pull request.
+1. **Use Conventional Commits for PR titles (enforced by CI).** Format: `<type>[optional (scope)][optional !]: <description>` — for example `feat(python): add es_ES locale`, `fix(wasm): guard empty input`, or `docs: clarify proxy flags`. Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Releases are automated via `release-please` (use a `Release-As: X.Y.Z` commit footer to request an explicit version).
+2. **Keep changes focused.** One bug fix, feature, or documentation improvement per pull request.
 2. **Don't duplicate core logic.** Detection, identity resolution, and synthetic replacement live in `src/` so Python and JavaScript stay behaviorally identical.
 3. **Preserve security invariants:**
    - `restore=False` must never create a database or persist reversible mappings.

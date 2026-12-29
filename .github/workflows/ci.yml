@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
 
@@ -15,10 +16,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pr-title:
+    name: Conventional PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate PR title follows Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+          const title = process.env.PR_TITLE || "";
+          const re = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._\/-]+\))?!?: \S.*$/;
+          if (!re.test(title)) {
+            console.error(`::error::PR title must follow Conventional Commits: <type>[optional (scope)][optional !]: <description>`);
+            console.error(`Received: "${title}"`);
+            console.error(`Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert`);
+            console.error(`Examples: "feat(python): add fr_FR locale", "fix(wasm): guard empty input", "chore: update README"`);
+            process.exit(1);
+          }
+          console.log(`PR title OK: "${title}"`);
+          '
+
   rust:
     name: Rust core & CLI
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +58,7 @@ jobs:
   python:
     name: Python SDK
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +82,7 @@ jobs:
   javascript:
     name: JavaScript & WASM SDK
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:

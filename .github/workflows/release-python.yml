@@ -10,6 +10,16 @@ on:
         description: "Build and test wheels without publishing to PyPI"
         type: boolean
         default: true
+  workflow_call:
+    inputs:
+      publish:
+        description: "Publish built wheels and sdist to PyPI"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Existing GitHub release tag (set by release-please)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -18,6 +28,7 @@ jobs:
   verify:
     name: Verify tag & lint
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -42,34 +53,37 @@ jobs:
       - run: cargo clippy --manifest-path python/Cargo.toml -- -D warnings
 
   build-wheels:
-    name: Build wheels (${{ matrix.os }} / ${{ matrix.arch }})
+    name: Build wheels (${{ matrix.label }})
     needs: verify
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
+          - label: ubuntu-22.04 / x86_64
+            os: ubuntu-22.04
             arch: x86_64
             target: x86_64
+            extra_target: ""
             manylinux: auto
-          - os: ubuntu-22.04-arm
+          - label: ubuntu-22.04-arm / aarch64
+            os: ubuntu-22.04-arm
             arch: aarch64
             target: aarch64
+            extra_target: ""
             manylinux: auto
-          - os: macos-15-intel
-            arch: aarch64
-            target: aarch64-apple-darwin
-            manylinux: ""
-            cross: true
-          - os: macos-15-intel
-            arch: x86_64
+          - label: macos-15-intel / x86_64 + aarch64
+            os: macos-15-intel
+            arch: macos-both
             target: x86_64-apple-darwin
+            extra_target: aarch64-apple-darwin
             manylinux: ""
-            cross: false
-          - os: windows-latest
+          - label: windows-latest / x64
+            os: windows-latest
             arch: x64
             target: x64
+            extra_target: ""
             manylinux: ""
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +92,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build abi3 wheel
+      - name: Build native abi3 wheel
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
@@ -86,8 +100,7 @@ jobs:
           sccache: false
           manylinux: ${{ matrix.manylinux }}
 
-      - name: Smoke-test built wheel
-        if: ${{ !matrix.cross }}
+      - name: Smoke-test native wheel
         shell: bash
         run: |
           python -m venv .venv-smoke
@@ -108,6 +121,14 @@ jobs:
           '
           pytest python/tests -v
 
+      - name: Cross-compile Apple Silicon abi3 wheel
+        if: ${{ matrix.extra_target != '' }}
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.extra_target }}
+          args: --release --manifest-path python/Cargo.toml --out dist --find-interpreter
+          sccache: false
+
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}
@@ -117,6 +138,7 @@ jobs:
     name: Build source distribution
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
@@ -131,8 +153,11 @@ jobs:
   publish:
     name: Publish to PyPI & GitHub Release
     needs: [build-wheels, build-sdist]
-    if: startsWith(github.ref, 'refs/tags/python-v') && (github.event_name != 'workflow_dispatch' || !inputs.dry_run)
+    if: >-
+      (startsWith(github.ref, 'refs/tags/python-v') && (github.event_name != 'workflow_dispatch' || !inputs.dry_run))
+      || (github.event_name == 'workflow_call' && inputs.publish)
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     environment:
       name: pypi
       url: https://pypi.org/p/execlabshq-exstrip
@@ -150,8 +175,9 @@ jobs:
         with:
           packages-dir: dist/
 
-      - name: Create GitHub Release
+      - name: Attach artifacts to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || '' }}
           files: dist/*
           generate_release_notes: true
