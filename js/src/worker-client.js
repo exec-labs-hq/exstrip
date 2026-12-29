@@ -22,8 +22,11 @@ export class WorkerEngineClient {
   }
 
   static async create({ wasm = null, workerUrl = null } = {}) {
-    const url = workerUrl ?? new URL("../worker/exstrip.worker.js", import.meta.url);
-    const worker = new Worker(url, { type: "module" });
+    // Keep `new Worker(new URL(..., import.meta.url), { type: "module" })` inline so
+    // Vite, Webpack 5, and Rollup recognize it as a worker entry and bundle its imports.
+    const worker = workerUrl
+      ? new Worker(workerUrl, { type: "module" })
+      : new Worker(new URL("../worker/exstrip.worker.js", import.meta.url), { type: "module" });
     const client = new WorkerEngineClient(worker);
     await client._call("init", { wasm });
     return client;

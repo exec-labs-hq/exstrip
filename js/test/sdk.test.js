@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import { exstrip } from "../src/index.js";
+import { WorkerEngineClient } from "../src/worker-client.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -269,5 +270,44 @@ test("UTF-16 offsets with emojis and custom packs work cleanly", async () => {
     assert.ok(abha, "UTF-16 offsets should slice the exact ABHA span");
   } finally {
     await ex.close();
+  }
+});
+
+test("WorkerEngineClient keeps inline new Worker(new URL(...)) for Vite/bundler worker bundling", async () => {
+  // Static check: bundlers (Vite, Webpack 5, Rollup) only bundle worker imports when
+  // `new URL(..., import.meta.url)` is passed directly inside `new Worker(...)`.
+  const source = fs.readFileSync(path.join(__dirname, "../src/worker-client.js"), "utf8");
+  assert.match(
+    source,
+    /new Worker\(\s*new URL\(\s*["']\.\.\/worker\/exstrip\.worker\.js["']\s*,\s*import\.meta\.url\s*\)\s*,\s*\{\s*type:\s*["']module["']\s*\}\s*\)/
+  );
+
+  // Runtime check: default URL vs explicit workerUrl override.
+  const calls = [];
+  const OriginalWorker = globalThis.Worker;
+  globalThis.Worker = class MockWorker {
+    constructor(url, opts) {
+      calls.push({ url: String(url), opts });
+    }
+    postMessage({ id }) {
+      queueMicrotask(() => this.onmessage?.({ data: { id, ok: true, result: true } }));
+    }
+    terminate() {}
+  };
+
+  try {
+    const defaultClient = await WorkerEngineClient.create();
+    defaultClient.terminate();
+    const customClient = await WorkerEngineClient.create({ workerUrl: "https://cdn.example/custom.worker.js" });
+    customClient.terminate();
+
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0].url.endsWith("/worker/exstrip.worker.js"));
+    assert.deepEqual(calls[0].opts, { type: "module" });
+    assert.equal(calls[1].url, "https://cdn.example/custom.worker.js");
+    assert.deepEqual(calls[1].opts, { type: "module" });
+  } finally {
+    if (OriginalWorker === undefined) delete globalThis.Worker;
+    else globalThis.Worker = OriginalWorker;
   }
 });
