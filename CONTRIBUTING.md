@@ -49,13 +49,13 @@ python3 integrations/test_check.py
 
 1. **Use Conventional Commits for PR titles (enforced by CI).** Format: `<type>[optional (scope)][optional !]: <description>` — for example `feat(python): add es_ES locale`, `fix(wasm): guard empty input`, or `docs: clarify proxy flags`. Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Releases are automated via `release-please` (use a `Release-As: X.Y.Z` commit footer to request an explicit version).
 2. **Keep changes focused.** One bug fix, feature, or documentation improvement per pull request.
-2. **Don't duplicate core logic.** Detection, identity resolution, and synthetic replacement live in `src/` so Python and JavaScript stay behaviorally identical.
-3. **Preserve security invariants:**
+3. **Don't duplicate core logic.** Detection, identity resolution, and synthetic replacement live in `src/` so Python and JavaScript stay behaviorally identical.
+4. **Preserve security invariants:**
    - `restore=False` must never create a database or persist reversible mappings.
    - Ambiguous person mentions must still be replaced/protected, never left exposed.
    - Never commit real personal data, secrets, or API keys in fixtures or tests. Use synthetic names and reserved RFC 2606 / RFC 5737 / `555-01xx` values.
-4. **Add tests.** Include unit or regression tests covering your change and make sure `make lint` and `make test` pass before opening a PR.
-5. **Custom rule packs.** Every rule in `packs/*.toml` must include at least one `catch` and one `skip` example verified by the loader.
+5. **Add tests.** Include unit or regression tests covering your change and make sure `make lint` and `make test` pass before opening a PR.
+6. **Custom rule packs.** Every rule in `packs/*.toml` must include at least one `catch` and one `skip` example verified by the loader.
 
 ## Code of Conduct
 
