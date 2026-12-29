@@ -5,6 +5,13 @@ All notable changes to ExStrip will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.4...exstrip-v0.1.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **js:** inline worker URL in new Worker() for Vite bundling ([#12](https://github.com/exec-labs-hq/exstrip/issues/12)) ([bcd0c6a](https://github.com/exec-labs-hq/exstrip/commit/bcd0c6af3f796d35691a88e65ecc30a0c9af1fa4))
+
 ## [0.1.4](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.3...exstrip-v0.1.4) (2026-12-29)
 
 
