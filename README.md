@@ -271,7 +271,7 @@ make lint        # cargo fmt --check, clippy (native + wasm32)
 make test        # Rust, Python, and JS/WASM test suites
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup instructions, [SECURITY.md](SECURITY.md) for vulnerability reporting and security boundaries, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup instructions and Conventional Commit PR guidelines, [SECURITY.md](SECURITY.md) for vulnerability reporting and security boundaries, and [CHANGELOG.md](CHANGELOG.md) for release notes. Releases are managed automatically via `release-please` on `main`.
 
 ## License
 
