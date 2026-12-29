@@ -271,7 +271,16 @@ make lint        # cargo fmt --check, clippy (native + wasm32)
 make test        # Rust, Python, and JS/WASM test suites
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup instructions, [SECURITY.md](SECURITY.md) for vulnerability reporting and security boundaries, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup instructions and Conventional Commit PR guidelines, [SECURITY.md](SECURITY.md) for vulnerability reporting and security boundaries, and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+### Releases
+
+Releases are automated with [`release-please`](https://github.com/googleapis/release-please):
+
+- Pull requests to `main` must use Conventional Commit titles (`feat:`, `fix:`, `docs:`, etc.), enforced by CI.
+- Merging `feat:` / `fix:` PRs opens or updates a release PR that bumps `Cargo.toml`, `python/Cargo.toml`, `js/package.json`, and `CHANGELOG.md`.
+- Merging the release PR builds and publishes `execlabshq-exstrip` (PyPI) and `@execlabshq/exstrip` (npm) behind environment approval gates.
+- For manual dry-runs or explicit version releases, use `make release-dry-run` or `make release TARGET=all VERSION=x.y.z`.
 
 ## License
 
