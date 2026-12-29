@@ -1,6 +1,6 @@
 [package]
 name = "exstrip"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2021"
 description = "Local-first PII detection, identity-aware replacement, and optional encrypted restoration core."
 license = "MIT"

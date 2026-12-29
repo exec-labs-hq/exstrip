@@ -5,6 +5,13 @@ All notable changes to ExStrip will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.3...exstrip-v0.1.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** inline Python PyPI release jobs into release-please.yml ([#10](https://github.com/exec-labs-hq/exstrip/issues/10)) ([ef35546](https://github.com/exec-labs-hq/exstrip/commit/ef35546916d2ea4365da32663921fb223d0a4706))
+
 ## [0.1.3](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.2...exstrip-v0.1.3) (2026-12-29)
 
 
