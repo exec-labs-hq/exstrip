@@ -5,6 +5,13 @@ All notable changes to ExStrip will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.1...exstrip-v0.1.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** check inputs.publish directly in reusable release workflows ([#6](https://github.com/exec-labs-hq/exstrip/issues/6)) ([9aa6eeb](https://github.com/exec-labs-hq/exstrip/commit/9aa6eebc068d724d06572f5f7a2e2710dedc8c79))
+
 ## [0.1.1](https://github.com/exec-labs-hq/exstrip/compare/exstrip-v0.1.0...exstrip-v0.1.1) (2026-12-29)
 
 
