@@ -1,6 +1,6 @@
 {
   "name": "@execlabshq/exstrip",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Local-first PII detection, identity-aware replacement, and optional encrypted restoration SDK powered by ExStrip Nano (WASM).",
   "type": "module",
   "main": "./src/index.js",
