@@ -1,0 +1,13 @@
+[[rule]]
+name = 'DIGITAL_HEALTH_ADDRESS'
+format = '##############'
+near = ['ABHA', 'ABHA number']
+catch = ['ABHA: 91000000000001']
+skip = ['Order: 91000000000001']
+
+[[rule]]
+name = 'EMPLOYEE_UAN'
+format = '############'
+near = ['UAN']
+catch = ['UAN: 900000000001']
+skip = ['Order: 900000000001']

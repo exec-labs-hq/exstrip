@@ -1,0 +1,35 @@
+# Copy to .github/workflows/exstrip.yml in the repository to protect, then fill in
+# exec-labs-hq/exstrip and REVISION. It fails a pull request, or a push to main, that adds personal
+# data or secrets. Values are never printed; findings are marked on the changed lines.
+name: ExStrip
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # The code under review, with full history: every commit in the range is checked.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The checker comes from a pinned revision, so a pull request cannot edit its own check.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: exec-labs-hq/exstrip
+          ref: REVISION # a full commit SHA
+          path: .exstrip
+          persist-credentials: false
+      - run: cargo build --release --locked --manifest-path .exstrip/Cargo.toml
+      - run: python3 .exstrip/integrations/exstrip_check.py --base "$BASE"
+        env:
+          EXSTRIP: .exstrip/target/release/exstrip
+          # Passed through the environment, not pasted into the script.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

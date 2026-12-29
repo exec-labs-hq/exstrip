@@ -1,0 +1,6 @@
+[[rule]]
+name = 'MANDATE_REFERENCE'
+format = '^^.####.####'
+near = ['mandate', 'direct debit']
+catch = ['Mandate: QX.1234.5678']
+skip = ['Build: QX.1234.5678', 'Mandate: active']

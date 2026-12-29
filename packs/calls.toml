@@ -1,0 +1,15 @@
+# Explicit English prompts only. Do not sweep short suffixes into prices or dates.
+[[rule]]
+name = 'CARD_FRAGMENT'
+format = '########'
+near = ['first eight digits', 'remaining eight digits', 'next eight digits']
+catch = ['First eight digits: 40128888']
+skip = ['First eight items: 12345678', 'Remaining eight digits: unknown']
+
+[[rule]]
+name = 'PRIVATE_FOUR_DIGITS'
+format = '####'
+near = ['last four', 'last four digits', 'card ending in', 'pin is']
+repeat = 'context'
+catch = ['Card ending in 4821', 'Last four: 1234', 'My PIN is 7382']
+skip = ['Invoice total: 4821', 'Last four orders in 2024', 'PIN is 123456']

@@ -1,0 +1,25 @@
+[package]
+name = "execlabshq-exstrip"
+version = "0.1.0"
+edition = "2021"
+description = "Python bindings for ExecLabs ExStrip"
+license = "MIT"
+repository = "https://github.com/exec-labs-hq/exstrip"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+exstrip = { path = ".." }
+# abi3: one wheel for every Python from 3.10 on.
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+# Same as the main crate: the wheel should be as small as the command line tool.
+# No panic = "abort" here: PyO3 turns a panic into a Python exception.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

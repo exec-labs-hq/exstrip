@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to ExStrip will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- **Shared Rust core (`exstrip`)** with the embedded 1.4 MB int8 V4 model (`exstrip-nano.bin`):
+  - Dilated-CNN + bidirectional minimal GRU + CRF detector (`EX4D`) paired with deterministic structured rules for emails, phones, cards, IBANs, SSNs, IPs, and secrets.
+  - Learned two-stage identity linker (`link` / `new` / `ambiguous`) with contradiction vetoes (badges, titles, generational suffixes).
+  - Locale-aware synthetic replacement preserving grammatical variants (`Abdul Maajith` -> `Rohan Kulkarni`, `Abdul` -> `Rohan`, `Mr. Maajith` -> `Mr. Kulkarni`) for `en_IN`, `en_US`, `en_GB`, and `fr_FR`.
+  - Zero-dependency RFC 8439 ChaCha20-Poly1305 AEAD implementation for encrypted mapping storage.
+  - Declarative, self-tested TOML rule packs (`packs/india.toml`, `packs/finance.toml`, `packs/healthcare.toml`, `packs/calls.toml`) and example-based rule inference (`learn`).
+- **Python SDK (`execlabshq-exstrip`)**:
+  - Clean `exstrip("nano", locale=...)`, `ex.strip()`, `ex.session()`, and structured `StripResult` / `Assignment` / `StripStats` API.
+  - Opt-in AEAD-encrypted SQLite restoration (`restore=True`, `session.restore()`, `session.close()`, `session.delete()`).
+  - Local loopback privacy proxy (`exstrip-proxy`) for Anthropic and OpenAI APIs (streaming and non-streaming).
+- **JavaScript & Browser SDK (`@execlabshq/exstrip`)**:
+  - Same Rust V4 core compiled to WebAssembly with TypeScript declarations.
+  - Automatic browser Web Worker offloading and encrypted OPFS restoration storage.
+  - Node.js (`>= 22.5`) encrypted SQLite restoration via built-in `node:sqlite` and AES-256-GCM.
+- **Git & CI Integration**:
+  - Pre-commit hook and GitHub Actions workflow template (`integrations/exstrip_check.py`, `integrations/github-actions.yml`) to block PII and secrets in commits.

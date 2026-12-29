@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "name": "tab-echr",
+      "category": "external",
+      "path": "datasets/external/tab-echr",
+      "role": "detector-train-and-eval",
+      "license": "MIT",
+      "url": "https://github.com/NorskRegnesentral/text-anonymization-benchmark",
+      "notes": "echr_train.json used in base detector training; echr_dev.json and echr_test.json are strictly held out for dev/eval and V3 calibration diagnostics."
+    },
+    {
+      "name": "squad-v2-wikipedia",
+      "category": "external",
+      "path": "datasets/external/squad-v2-wikipedia",
+      "role": "detector-clean-prose-and-eval",
+      "license": "CC BY-SA 4.0",
+      "url": "https://github.com/rajpurkar/SQuAD-explorer",
+      "notes": "14,000 clean Wikipedia paragraphs from train (excluding last 25 articles) teach the detector not to redact public prose; last 25 articles + dev measure false-positive damage."
+    },
+    {
+      "name": "universal-ner-ewt",
+      "category": "external",
+      "path": "datasets/external/universal-ner-ewt",
+      "role": "detector-train-and-eval",
+      "license": "CC BY-SA 4.0",
+      "url": "https://github.com/UniversalNER/UNER_English-EWT",
+      "notes": "Real English web/email/review PER annotations (train split filtered to exclude held-out fairness names)."
+    },
+    {
+      "name": "universal-ner-pud-and-loghub",
+      "category": "external",
+      "path": "datasets/external/universal-ner-pud-and-loghub",
+      "role": "eval-only",
+      "license": "CC BY-SA 4.0 / MIT",
+      "url": "https://github.com/UniversalNER",
+      "notes": "Blind public-prose PER and server-log IPv4 tests; never trained on."
+    },
+    {
+      "name": "presidio-synth-v2",
+      "category": "external",
+      "path": "datasets/external/presidio-synth-v2",
+      "role": "eval-only",
+      "license": "MIT",
+      "url": "https://github.com/microsoft/presidio-research",
+      "notes": "Third-party synthetic PII benchmark; even template IDs = dev, odd template IDs = test. Never trained on."
+    },
+    {
+      "name": "litbank-coref",
+      "category": "external",
+      "path": "datasets/external/litbank-coref",
+      "role": "v3-identity-train-and-eval, v4-detector-train",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/dbamman/litbank",
+      "revision": "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8",
+      "sha256": "0e881d887c167b2b196a3e887f88484a7ae64af2dda4ea5e41c660591f002cf6",
+      "notes": "33 public-domain English novels (27 train, 3 dev, 3 test) for V3 natural person coreference. V4 also trains the detector on 94 of its 100 novels; the 6 identity dev and test books stay out."
+    },
+    {
+      "name": "openpii-1.5m-sample",
+      "category": "external",
+      "path": "datasets/external/openpii-1.5m-sample",
+      "role": "v3-joint-experiment-only",
+      "license": "CC BY 4.0",
+      "url": "https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m",
+      "revision": "a785eb528e28be2693c3718a27e066970de5dadb",
+      "sha256": "e2e166d4ad62cbd868fd3a61cdbf8915200082e5a3fbb8cfeafb6666ee08d7c5",
+      "notes": "First 8 MB slice (2,276 docs) used only in exploratory joint experiments, not in the shipped frozen-detector EX3D head."
+    },
+    {
+      "name": "fairness-name-origins",
+      "category": "external",
+      "path": "datasets/external/fairness-name-origins",
+      "role": "eval-only",
+      "license": "Public Domain / CC0 / MIT",
+      "url": "https://github.com/sigpwned/popular-names-by-country-dataset",
+      "notes": "Cross-origin unseen name recall benchmark (forenames, surnames, FiveThirtyEight, US SSA baby names)."
+    },
+    {
+      "name": "wikidata-family-probe",
+      "category": "external",
+      "path": "datasets/external/wikidata-family-probe",
+      "role": "eval-only",
+      "license": "CC0",
+      "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "notes": "Father/son false-merge probe (George H. W. Bush vs George W. Bush; John Adams vs John Quincy Adams)."
+    },
+    {
+      "name": "detector-base",
+      "category": "synthetic",
+      "path": "datasets/synthetic/detector-base",
+      "role": "detector-train-and-eval",
+      "license": "MIT (Faker)",
+      "notes": "Core synthetic multi-locale PII corpus (~140,554 train docs + 2,000 synth_dev + 2,000 synth_test)."
+    },
+    {
+      "name": "detector-refinement",
+      "category": "synthetic",
+      "path": "datasets/synthetic/detector-refinement",
+      "role": "detector-refinement",
+      "license": "Project internal",
+      "notes": "32,000 replayed train docs + 4,000 technical docs + 1,200 technical notes + 6,000 short lowercase prose sentences."
+    },
+    {
+      "name": "v3-identity-graphs",
+      "category": "synthetic",
+      "path": "datasets/synthetic/v3-identity-graphs",
+      "role": "v3-identity-train-and-eval",
+      "license": "MIT (Faker)",
+      "notes": "100,000 train / 5,000 dev / 5,000 test synthetic entity-graph documents across 30+ alias and collision tasks."
+    },
+    {
+      "name": "v3-collision-challenge",
+      "category": "synthetic",
+      "path": "datasets/synthetic/v3-collision-challenge",
+      "role": "v3-identity-train-and-eval",
+      "license": "MIT (Faker)",
+      "notes": "Hard multi-person collisions (16k train, 1.5k dev, 1.5k test), 24k diverse docs, and 2.4k unseen finance blind docs."
+    },
+    {
+      "name": "handcrafted-eval",
+      "category": "synthetic",
+      "path": "datasets/synthetic/handcrafted-eval",
+      "role": "eval-only",
+      "license": "Project internal",
+      "notes": "Hand-written support tickets (gold_dev, gold_test), 99 short clean messages (clean_dev), tech_dev, and redteam_dev."
+    },
+    {
+      "name": "v4-detector",
+      "category": "synthetic",
+      "path": "datasets/synthetic/v4-detector",
+      "role": "detector-train",
+      "license": "Mixed: MIT (Faker), CC BY-SA 4.0 (SQuAD sentences), CC BY 4.0 (LitBank), MIT (TAB train)",
+      "notes": "272,446 documents: the V3 corpus with one policy for titles and unmasked names, plus openers, titles, word names, services, native scripts, terse updates, technical text, numbered sections, father and son names, novels, web text, court cases and mined hard negatives."
+    },
+    {
+      "name": "v4-sessions",
+      "category": "synthetic",
+      "path": "datasets/synthetic/v4-sessions",
+      "role": "v4-identity-train-and-dev",
+      "license": "MIT (Faker), CC BY-SA 4.0 (SQuAD filler sentences)",
+      "notes": "58,374 train and 2,923 dev sessions with the right decision (link, new, ambiguous) for every mention."
+    },
+    {
+      "name": "v4-gates",
+      "category": "synthetic",
+      "path": "datasets/synthetic/v4-gates",
+      "role": "eval-only",
+      "license": "MIT (Faker)",
+      "notes": "Acceptance sets for V4 (sentence openers, empty messages, titles, service URLs, native scripts, sessions), dev and test. Held-out names, no frame shared with training."
+    }
+  ]
+}

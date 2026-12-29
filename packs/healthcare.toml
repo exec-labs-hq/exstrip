@@ -1,0 +1,6 @@
+[[rule]]
+name = 'LAB_ACCESSION'
+format = '^^/####/####'
+near = ['accession', 'specimen']
+catch = ['Accession: QX/2035/8304']
+skip = ['Invoice: QX/2035/8304', 'Specimen: pending']

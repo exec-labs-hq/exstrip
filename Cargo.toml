@@ -1,0 +1,34 @@
+[package]
+name = "exstrip"
+version = "0.1.0"
+edition = "2021"
+description = "Local-first PII detection, identity-aware replacement, and optional encrypted restoration core."
+license = "MIT"
+repository = "https://github.com/exec-labs-hq/exstrip"
+homepage = "https://github.com/exec-labs-hq/exstrip"
+readme = "README.md"
+keywords = ["pii", "privacy", "redaction", "anonymization", "wasm"]
+categories = ["text-processing", "cryptography", "wasm"]
+
+[lib]
+# cdylib is the .wasm for the browser, rlib is what the CLI links against.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# regex-lite: much smaller than `regex` in WASM and still has no catastrophic backtracking.
+regex-lite = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Finds all known values in one pass, so the repeat sweep stays linear on huge log files.
+aho-corasick = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[dependencies.toml]
+version = "1"
+default-features = false
+features = ["serde", "parse"]
