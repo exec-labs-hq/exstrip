@@ -15,7 +15,7 @@ const STRICT_SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const TARGETS = {
   python: {
     label: 'Python SDK (PyPI)',
-    workflow: 'release-python.yml',
+    workflow: 'release-please.yml',
     tagPrefix: 'python-v',
     readVersion: () => {
       const raw = readFileSync(path.join(ROOT, 'python/Cargo.toml'), 'utf8');
@@ -114,7 +114,7 @@ function assertGreenCi(sha) {
   ]).trim();
   const runs = raw ? JSON.parse(raw) : [];
   const ciRuns = runs.filter(
-    (r) => !['Release Python SDK (PyPI)', 'Release JS & WASM SDK (npm)'].includes(r.workflowName),
+    (r) => !['Release Please', 'Release Python SDK (PyPI)', 'Release JS & WASM SDK (npm)'].includes(r.workflowName),
   );
   if (ciRuns.length === 0) {
     throw new Error(`No CI workflow runs found for commit ${sha.slice(0, 8)}. Wait for CI to finish or pass --skip-ci-check.`);

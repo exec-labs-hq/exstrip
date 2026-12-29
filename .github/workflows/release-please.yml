@@ -3,7 +3,14 @@ name: Release Please
 on:
   push:
     branches: [main]
+    tags:
+      - "python-v*"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and test Python wheels without publishing to PyPI"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -13,6 +20,7 @@ permissions:
 jobs:
   release-please:
     name: Create or update Release PR
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     outputs:
@@ -26,22 +34,187 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  publish-python:
-    name: Build & publish Python SDK (PyPI)
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+  python-verify:
+    name: Python SDK / Verify tag & lint
+    needs: [release-please]
+    if: >-
+      always() && (
+        needs.release-please.outputs.release_created == 'true'
+        || startsWith(github.ref, 'refs/tags/python-v')
+        || github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tag matches python/Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/python-v')
+        shell: bash
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#python-v}"
+          CRATE_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("python/Cargo.toml", "rb"))["package"]["version"])')"
+          echo "Tag version:   $TAG_VERSION"
+          echo "Crate version: $CRATE_VERSION"
+          if [ "$TAG_VERSION" != "$CRATE_VERSION" ]; then
+            echo "::error::Tag version ($TAG_VERSION) does not match python/Cargo.toml version ($CRATE_VERSION)"
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - run: cargo fmt --manifest-path python/Cargo.toml --check
+      - run: cargo clippy --manifest-path python/Cargo.toml -- -D warnings
+
+  python-wheels:
+    name: Python SDK / Build wheels (${{ matrix.label }})
+    needs: [python-verify]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: ubuntu-22.04 / x86_64
+            os: ubuntu-22.04
+            arch: x86_64
+            target: x86_64
+            extra_target: ""
+            manylinux: auto
+          - label: ubuntu-22.04-arm / aarch64
+            os: ubuntu-22.04-arm
+            arch: aarch64
+            target: aarch64
+            extra_target: ""
+            manylinux: auto
+          - label: macos-15 / aarch64 + x86_64
+            os: macos-15
+            arch: macos-both
+            target: aarch64-apple-darwin
+            extra_target: x86_64-apple-darwin
+            manylinux: ""
+          - label: windows-latest / x64
+            os: windows-latest
+            arch: x64
+            target: x64
+            extra_target: ""
+            manylinux: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build native abi3 wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --manifest-path python/Cargo.toml --out dist --find-interpreter
+          sccache: false
+          manylinux: ${{ matrix.manylinux }}
+
+      - name: Smoke-test native wheel
+        shell: bash
+        run: |
+          python -m venv .venv-smoke
+          if [ -f .venv-smoke/bin/activate ]; then
+            source .venv-smoke/bin/activate
+          else
+            source .venv-smoke/Scripts/activate
+          fi
+          python -m pip install --upgrade pip pytest
+          python -m pip install dist/*.whl
+          python -c '
+          from execlabshq import exstrip
+          ex = exstrip("nano", locale="en_IN", seed=42)
+          res = ex.strip("Contact Abdul Maajith at abdul.maajith@acme.in.")
+          assert "Abdul Maajith" not in res.text
+          assert "abdul.maajith@acme.in" not in res.text
+          print("Wheel smoke test OK:", res.text)
+          '
+          pytest python/tests -v
+
+      - name: Cross-compile macOS x86_64 abi3 wheel
+        if: ${{ matrix.extra_target != '' }}
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.extra_target }}
+          args: --release --manifest-path python/Cargo.toml --out dist --find-interpreter
+          sccache: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*.whl
+
+  python-sdist:
+    name: Python SDK / Build source distribution
+    needs: [python-verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --manifest-path python/Cargo.toml --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  python-publish:
+    name: Python SDK / Publish to PyPI & GitHub Release
+    needs: [release-please, python-wheels, python-sdist]
+    if: >-
+      always()
+      && needs.python-wheels.result == 'success'
+      && needs.python-sdist.result == 'success'
+      && (
+        needs.release-please.outputs.release_created == 'true'
+        || startsWith(github.ref, 'refs/tags/python-v')
+        || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment:
+      name: pypi
+      url: https://pypi.org/p/execlabshq-exstrip
     permissions:
-      contents: write
       id-token: write
-    uses: ./.github/workflows/release-python.yml
-    with:
-      publish: true
-      release_tag: ${{ needs.release-please.outputs.tag_name }}
-    secrets: inherit
+      contents: write
+    steps:
+      - name: Download built wheels
+        uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+
+      - name: Download source distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+
+      - name: Attach artifacts to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.release-please.outputs.tag_name || '' }}
+          files: dist/*
+          generate_release_notes: true
 
   publish-npm:
     name: Build & publish JS & WASM SDK (npm)
-    needs: release-please
+    needs: [release-please]
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
     permissions:
       contents: write
