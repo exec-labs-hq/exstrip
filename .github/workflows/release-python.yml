@@ -154,8 +154,8 @@ jobs:
     name: Publish to PyPI & GitHub Release
     needs: [build-wheels, build-sdist]
     if: >-
-      (startsWith(github.ref, 'refs/tags/python-v') && (github.event_name != 'workflow_dispatch' || !inputs.dry_run))
-      || (github.event_name == 'workflow_call' && inputs.publish)
+      inputs.publish
+      || (startsWith(github.ref, 'refs/tags/python-v') && (github.event_name != 'workflow_dispatch' || !inputs.dry_run))
     runs-on: ubuntu-latest
     timeout-minutes: 360
     environment:
